@@ -99,6 +99,20 @@ test("#21743: limit detected from upstream 400 still caps a connection whose dec
   assert.match(toolLimitWarns[0], /Truncated 171 tools to 100/);
 });
 
+test("#21743: a detected limit equal to the default still caps a connection whose declared maxTools is higher", async () => {
+  const provider = "openai-compatible-chat-vllm-default";
+  setDetectedToolLimit(provider, 128);
+
+  const tools = makeTools(171);
+  const warns: string[] = [];
+  const out = await run(tools, provider, "openai", { maxTools: 256 }, warns);
+
+  assert.equal(out.tools.length, 128);
+  const toolLimitWarns = warns.filter((w) => w.includes("TOOL_LIMIT"));
+  assert.equal(toolLimitWarns.length, 1);
+  assert.match(toolLimitWarns[0], /Truncated 171 tools to 128/);
+});
+
 test("#21743: without maxTools or invalid values, behavior is byte-identical to default cap and exemptions", async () => {
   const tools = makeTools(171);
 

@@ -42,10 +42,11 @@ export function getEffectiveToolLimit(provider: string | null | undefined): numb
 }
 
 export function setDetectedToolLimit(provider: string, limit: number): void {
-  const current = getEffectiveToolLimit(provider);
-  if (limit < current) {
-    DETECTED_LIMITS.set(provider, { limit, timestamp: Date.now() });
-  }
+  if (!Number.isFinite(limit) || limit <= 0) return;
+  const detected = getDetectedLimit(provider);
+  if (detected !== null && limit >= detected) return;
+  if (limit > getEffectiveToolLimit(provider)) return;
+  DETECTED_LIMITS.set(provider, { limit, timestamp: Date.now() });
 }
 
 const TOOL_LIMIT_PATTERNS = [

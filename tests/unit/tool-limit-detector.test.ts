@@ -6,6 +6,7 @@ import { describe, it, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 
 import {
+  getDetectedLimit,
   getEffectiveToolLimit,
   getKnownToolLimit,
   setDetectedToolLimit,
@@ -61,6 +62,12 @@ describe("toolLimitDetector", () => {
     setDetectedToolLimit("openai", 100);
     setDetectedToolLimit("openai", 120);
     assert.strictEqual(getEffectiveToolLimit("openai"), 100);
+  });
+
+  it("should record a detected limit equal to the default so a declared cap can honor it", () => {
+    setDetectedToolLimit("openai", 128);
+    assert.strictEqual(getDetectedLimit("openai"), 128);
+    assert.strictEqual(getEffectiveToolLimit("openai"), 128);
   });
 
   it("should parse tool limit from OpenAI error message", () => {
